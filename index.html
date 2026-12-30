@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>INDIE SANTA — Fired, Broke &amp; Stealing Back Christmas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" aria-label="Indie Santa Game Canvas"></canvas>
+
+    <!-- In-game HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-top-left">
+        <div class="card-pill heat-card">
+          <div class="pill-label">HO-HO-HEAT</div>
+          <div id="heat-stars" class="heat-stars" aria-label="Wanted level"></div>
+          <div id="heat-title" class="heat-title">Suspicious Grandpa</div>
+        </div>
+
+        <div class="card-pill dignity-card">
+          <div class="pill-label">DIGNITY</div>
+          <div id="dignity-hearts" class="dignity-hearts"></div>
+        </div>
+
+        <div class="card-pill shift-card">
+          <div class="pill-label">SHIFT <span id="shift-num">1</span></div>
+          <div class="quota-row">
+            <span id="quota-text">0 / 5</span>
+            <span class="quota-sub">GIFTS</span>
+          </div>
+          <div class="mini-bar"><div id="quota-bar" class="mini-bar-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-top-center">
+        <div id="combo-badge" class="combo-badge hidden">
+          <span id="combo-mult">x2</span>
+          <span class="combo-lbl">HEIST COMBO</span>
+        </div>
+        <div id="chaser-banner" class="chaser-banner">
+          <span class="siren-dot"></span>
+          <span id="chaser-count">0</span> CHASING YOU
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="card-pill score-card">
+          <div class="pill-label">STREET CRED</div>
+          <div id="score-val" class="score-val">0</div>
+          <div class="wallet-line">WALLET: <span class="broke">$0.00</span></div>
+        </div>
+        <button id="mute-btn" class="icon-btn" type="button" title="Toggle Audio (M)">🔊</button>
+        <button id="pause-btn" class="icon-btn" type="button" title="Pause (P)">⏸</button>
+      </div>
+
+      <!-- Bottom action bar -->
+      <div class="hud-bottom">
+        <div class="ability-chip" id="chip-bag">
+          <span class="chip-key">BAG</span>
+          <span class="chip-emoji">🛒</span>
+          <span class="chip-val"><span id="bag-count">0</span>/<span id="bag-max">3</span></span>
+        </div>
+        <div class="ability-chip" id="chip-dash">
+          <span class="chip-key">SPACE</span>
+          <span class="chip-emoji">🛝</span>
+          <span class="chip-val" id="dash-status">SLIDE</span>
+          <div class="cd-overlay" id="dash-cd"></div>
+        </div>
+        <div class="ability-chip" id="chip-throw">
+          <span class="chip-key">CLICK / E</span>
+          <span class="chip-emoji">🧱</span>
+          <span class="chip-val">BONK ×<span id="ammo-count">3</span></span>
+        </div>
+        <div class="ability-chip" id="chip-ramen">
+          <span class="chip-key">Q / R-CLICK</span>
+          <span class="chip-emoji">🍜</span>
+          <span class="chip-val">RAMEN ×<span id="ramen-count">1</span></span>
+        </div>
+      </div>
+
+      <!-- Live news ticker -->
+      <div class="ticker-wrap" aria-hidden="true">
+        <div class="ticker-tag">NORTH POLE NEWS</div>
+        <div class="ticker-viewport">
+          <div id="ticker-track" class="ticker-track">
+            BREAKING: Santa Inc. fires founder Claus, replaces sleigh with subscription scooter • Neighbor Gary reports missing golden toaster • Local kids reportedly "still stoked" about slightly damp lawn flamingo • Instant ramen stock hits all-time high
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start Screen Overlay -->
+    <div id="start-overlay" class="overlay">
+      <div class="pink-slip-card">
+        <div class="tape tape-tl"></div>
+        <div class="tape tape-tr"></div>
+        <div class="fired-stamp">FIRED!</div>
+
+        <div class="corp-header">
+          <span>SANTA INC. • HR DEPARTMENT</span>
+          <span>FORM #HO-404</span>
+        </div>
+
+        <h1 class="game-title">
+          <span class="title-top">INDIE</span>
+          <span class="title-bottom">SANTA</span>
+        </h1>
+        <p class="game-tagline">
+          Broke. Unemployed. Pushing a squeaky shopping cart.<br />
+          <em>Stealing neighbors' stuff to save Christmas.</em>
+        </p>
+
+        <div class="reason-box">
+          <strong>TERMINATION REASON:</strong> Refused to put pop-up ads inside chimneys.<br />
+          <strong>SEVERANCE PACKAGE:</strong> $0.00, 1 cup of beef ramen &amp; a duct-taped cart.
+        </div>
+
+        <div class="controls-grid">
+          <div class="ctrl"><kbd>WASD</kbd><span>Push Cart</span></div>
+          <div class="ctrl"><kbd>SPACE</kbd><span>Belly Slide</span></div>
+          <div class="ctrl"><kbd>CLICK / E</kbd><span>Yeet Decoy</span></div>
+          <div class="ctrl"><kbd>Q</kbd><span>Slurp Ramen</span></div>
+        </div>
+
+        <div class="howto-line">
+          <span>1. Bump glowing yard loot to <strong>YOINK!</strong></span>
+          <span>2. Dodge the furious mob</span>
+          <span>3. Dump at the <strong>GOLDEN CHIMNEY!</strong></span>
+        </div>
+
+        <div class="start-actions">
+          <button id="start-btn" class="big-btn" type="button">
+            🎁 START THE HEIST
+          </button>
+          <div class="best-line">BEST CRED: <span id="best-score-start">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shift Complete / Cardboard Upgrade Screen -->
+    <div id="upgrade-overlay" class="overlay hidden">
+      <div class="cardboard-modal">
+        <div class="tape tape-tl"></div>
+        <div class="tape tape-tr"></div>
+        <div class="shift-stamp">SHIFT COMPLETE!</div>
+        <h2 class="modal-title" id="upgrade-title">KIDS ARE STOKED!</h2>
+        <p class="modal-sub" id="upgrade-subtitle">Pick one totally legal garage upgrade before Shift 2:</p>
+        <div id="upgrade-cards" class="upgrade-cards"></div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="cardboard-modal compact">
+        <h2 class="modal-title">COFFEE BREAK</h2>
+        <p class="modal-sub">The neighbors agreed to catch their breath for a second.</p>
+        <div class="btn-row">
+          <button id="resume-btn" class="big-btn" type="button">▶ KEEP RUNNING</button>
+          <button id="restart-pause-btn" class="sec-btn" type="button">↺ RESTART</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay (Nextdoor App Post!) -->
+    <div id="gameover-overlay" class="overlay hidden">
+      <div class="nextdoor-card">
+        <div class="nd-header">
+          <span class="nd-logo">🏘 NeighbrWatch</span>
+          <span class="nd-badge">URGENT ALERT • JUST NOW</span>
+        </div>
+        <div class="nd-body">
+          <div class="mugshot-col">
+            <canvas id="mugshot-canvas" width="180" height="200"></canvas>
+            <div class="mugshot-caption" id="mugshot-caption">SUSPECT: "INDIE" S. CLAUS</div>
+          </div>
+          <div class="report-col">
+            <div class="nd-title" id="nd-title">BEARDED CART MAN APPREHENDED!</div>
+            <p class="nd-quote" id="nd-quote">
+              "He stole my lawn flamingo and called it a Limited Edition Pink Ostrich. Unbelievable."
+            </p>
+            <div class="stats-grid">
+              <div class="stat-box"><span class="stat-lbl">STREET CRED</span><span class="stat-val" id="go-score">0</span></div>
+              <div class="stat-box"><span class="stat-lbl">GIFTS "GIFTED"</span><span class="stat-val" id="go-delivered">0</span></div>
+              <div class="stat-box"><span class="stat-lbl">SHIFT REACHED</span><span class="stat-val" id="go-shift">1</span></div>
+              <div class="stat-box"><span class="stat-lbl">MAX COMBO</span><span class="stat-val" id="go-combo">x1</span></div>
+            </div>
+            <div class="lawsuit-box">
+              <strong>SANTA INC. LAWSUIT:</strong> <span id="go-lawsuit">$14,820.99</span>
+              <span class="lawsuit-sub">(plus 2 missing toasters)</span>
+            </div>
+            <div class="caught-by" id="go-caught-by">Tackled by: Neighbor Karen</div>
+            <div class="btn-row">
+              <button id="retry-btn" class="big-btn" type="button">🛒 GO INDIE AGAIN</button>
+            </div>
+            <div class="best-line">ALL-TIME BEST: <span id="best-score-go">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
